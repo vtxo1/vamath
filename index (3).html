@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>МатЛаб — личные кабинеты</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="window._katexReady=true"></script>
+<style>
+:root{
+  --bg:#f7f6f3;--bg2:#ffffff;--border:#e0ddd5;
+  --text:#1a1a1a;--text2:#555;--text3:#999;
+  --accent:#4263eb;--accent-bg:#eef2ff;--accent2:#7048e8;
+  --green:#2f9e44;--green-bg:#ebfbee;
+  --red:#c92a2a;--red-bg:#fff5f5;
+  --orange:#e67700;--orange-bg:#fff9db;
+  --purple:#7048e8;--purple-bg:#f3f0ff;
+  --gold:#f59f00;
+  --shadow:0 1px 6px rgba(0,0,0,0.08);
+  --shadow-md:0 4px 20px rgba(0,0,0,0.12);
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+input,textarea,select,button{font-family:inherit;}
+a{color:var(--accent);}
+code{background:var(--bg);padding:2px 5px;border-radius:4px;font-family:monospace;font-size:0.85em;}
+
+/* ===== SCROLL ===== */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ===== AUTH ===== */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;background:linear-gradient(135deg,#667eea22,#764ba222);}
+.auth-box{background:var(--bg2);border-radius:16px;padding:2.5rem;width:100%;max-width:380px;box-shadow:var(--shadow-md);border:1px solid var(--border);}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:0.5rem;}
+.auth-logo-icon{width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.2rem;}
+.auth-logo h1{font-size:1.25rem;font-weight:700;}
+.auth-box > p{font-size:0.85rem;color:var(--text2);margin-bottom:1.5rem;}
+.auth-tabs{display:flex;gap:6px;margin-bottom:1.5rem;background:var(--bg);padding:4px;border-radius:9px;}
+.tab-btn{flex:1;padding:8px;border:none;background:transparent;border-radius:7px;font-size:0.85rem;cursor:pointer;color:var(--text2);transition:all .15s;}
+.tab-btn.active{background:white;color:var(--accent);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1);}
+.field{margin-bottom:1rem;}
+.field label{display:block;font-size:0.78rem;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.03em;}
+.field input,.field select{width:100%;padding:10px 13px;border:1px solid var(--border);border-radius:9px;font-size:0.9rem;background:var(--bg2);color:var(--text);transition:border .15s;}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #4263eb18;}
+.btn-primary{width:100%;padding:11px;background:var(--accent);color:white;border:none;border-radius:9px;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all .15s;}
+.btn-primary:hover{background:#3451c7;transform:translateY(-1px);}
+.error-msg{color:var(--red);font-size:0.82rem;margin-top:.75rem;text-align:center;}
+
+/* ===== MAIN ===== */
+#app{display:none;min-height:100vh;}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 1.25rem;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar-left{display:flex;align-items:center;gap:10px;}
+.topbar-brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.95rem;}
+.topbar-brand-icon{width:28px;height:28px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;color:white;font-size:0.85rem;}
+.topbar-role{font-size:0.72rem;padding:3px 9px;border-radius:20px;font-weight:600;}
+.role-tutor{background:var(--accent-bg);color:var(--accent);}
+.role-student{background:var(--green-bg);color:var(--green);}
+.btn-sm{padding:6px 12px;border:1px solid var(--border);background:transparent;border-radius:7px;font-size:0.8rem;cursor:pointer;color:var(--text2);transition:all .12s;}
+.btn-sm:hover{background:var(--bg);border-color:#bbb;}
+.btn-danger-sm{border-color:#ffc9c9;color:var(--red);}
+.btn-danger-sm:hover{background:var(--red-bg);}
+.btn-icon{width:32px;height:32px;border:1px solid var(--border);background:transparent;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--text2);transition:all .12s;}
+.btn-icon:hover{background:var(--bg);}
+
+/* ===== TUTOR LAYOUT ===== */
+#tutor-panel{display:none;}
+.tutor-layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 52px);}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:1rem;display:flex;flex-direction:column;overflow-y:auto;}
+.sidebar-section-title{font-size:0.7rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.6rem;margin-top:.75rem;padding-left:4px;}
+.sidebar-section-title:first-child{margin-top:0;}
+.student-item{padding:9px 10px;border-radius:9px;cursor:pointer;margin-bottom:3px;display:flex;align-items:center;gap:9px;border:1px solid transparent;transition:all .12s;position:relative;}
+.student-item:hover{background:var(--bg);}
+.student-item.active{background:var(--accent-bg);border-color:#c5d0ff;}
+.student-avatar{width:32px;height:32px;min-width:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:white;}
+.student-info{flex:1;min-width:0;}
+.student-info .sname{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.student-info .smeta{font-size:.72rem;color:var(--text3);}
+.student-xp-badge{font-size:.68rem;padding:2px 6px;border-radius:20px;background:var(--orange-bg);color:var(--orange);font-weight:600;white-space:nowrap;}
+.del-btn{font-size:.75rem;color:var(--text3);cursor:pointer;padding:3px 5px;border-radius:4px;opacity:0;transition:opacity .1s;}
+.student-item:hover .del-btn{opacity:1;}
+.del-btn:hover{background:var(--red-bg);color:var(--red);}
+.add-student-form{margin-top:auto;padding-top:1rem;border-top:1px solid var(--border);}
+.add-student-form input{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:.82rem;margin-bottom:6px;background:var(--bg2);color:var(--text);}
+.add-student-form input:focus{outline:none;border-color:var(--accent);}
+.btn-add{width:100%;padding:8px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:.82rem;cursor:pointer;font-weight:600;}
+.btn-add:hover{background:#3451c7;}
+
+/* ===== EDITOR AREA ===== */
+.editor-area{padding:1.25rem;background:var(--bg);overflow-y:auto;}
+.editor-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:400px;color:var(--text3);gap:12px;}
+.editor-empty .empty-icon{font-size:2.5rem;opacity:.4;}
+.editor-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.editor-header h2{font-size:1.05rem;font-weight:700;}
+.editor-tabs{display:flex;gap:4px;margin-bottom:1rem;background:var(--bg2);padding:4px;border-radius:9px;border:1px solid var(--border);width:fit-content;}
+.editor-tab{padding:6px 14px;border:none;background:transparent;border-radius:7px;font-size:.82rem;cursor:pointer;color:var(--text2);font-weight:500;transition:all .12s;}
+.editor-tab.active{background:var(--accent);color:white;}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:1rem;padding:10px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;}
+.toolbar-section{display:flex;gap:5px;flex-wrap:wrap;}
+.toolbar-divider{width:1px;background:var(--border);margin:0 4px;}
+.tool-btn{padding:6px 10px;border:1px solid var(--border);background:var(--bg2);border-radius:7px;font-size:.78rem;cursor:pointer;color:var(--text);transition:all .12s;white-space:nowrap;}
+.tool-btn:hover{background:var(--bg);border-color:#aaa;}
+
+/* DND BLOCKS */
+.blocks-list{display:flex;flex-direction:column;gap:8px;}
+.block{background:var(--bg2);border:1px solid var(--border);border-radius:10px;position:relative;transition:box-shadow .15s,opacity .15s;}
+.block.dragging{opacity:.5;box-shadow:var(--shadow-md);}
+.block.drag-over{border-color:var(--accent);box-shadow:0 0 0 2px #4263eb30;}
+.block-handle{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);cursor:default;}
+.drag-handle{cursor:grab;color:var(--text3);font-size:1rem;padding:2px 4px;border-radius:4px;line-height:1;user-select:none;}
+.drag-handle:active{cursor:grabbing;}
+.drag-handle:hover{background:var(--bg);color:var(--text2);}
+.block-type-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);flex:1;}
+.block-actions{display:flex;gap:5px;}
+.bact-btn{font-size:.72rem;padding:3px 7px;border:1px solid var(--border);border-radius:5px;cursor:pointer;background:transparent;color:var(--text2);transition:all .1s;}
+.bact-btn:hover{background:var(--bg);}
+.bact-btn.remove{color:var(--red);border-color:#ffc9c9;}
+.bact-btn.remove:hover{background:var(--red-bg);}
+.block-content{padding:12px 14px;}
+.block-content textarea{width:100%;border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-size:.88rem;resize:vertical;min-height:70px;background:var(--bg);color:var(--text);}
+.block-content textarea:focus{outline:none;border-color:var(--accent);}
+.block-content input[type=text],.block-content input[type=password],.block-content input[type=url]{width:100%;border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-size:.88rem;background:var(--bg);color:var(--text);}
+.block-content input:focus{outline:none;border-color:var(--accent);}
+.block-content label{font-size:.75rem;color:var(--text2);display:block;margin-bottom:4px;font-weight:600;}
+.formula-preview{margin-top:8px;padding:10px;background:var(--bg);border-radius:6px;font-size:1rem;min-height:40px;overflow-x:auto;}
+.img-preview{max-width:100%;max-height:180px;border-radius:7px;margin-top:8px;display:block;}
+.quiz-options{margin-top:8px;}
+.quiz-option-row{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+.quiz-option-row input[type=text]{flex:1;}
+.quiz-option-row input[type=radio]{cursor:pointer;}
+.quiz-option-row .rm-opt{background:none;border:none;color:var(--text3);cursor:pointer;font-size:1rem;padding:0 3px;}
+.add-opt-btn{font-size:.78rem;color:var(--accent);cursor:pointer;border:none;background:none;padding:4px 0;text-decoration:underline;}
+.save-btn{padding:8px 18px;background:var(--green);color:white;border:none;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .15s;}
+.save-btn:hover{background:#27852d;transform:translateY(-1px);}
+.saved-notice{font-size:.78rem;color:var(--green);margin-left:8px;opacity:0;transition:opacity .3s;}
+.saved-notice.show{opacity:1;}
+.github-info{background:var(--orange-bg);border:1px solid #ffe066;border-radius:8px;padding:9px 13px;font-size:.79rem;color:var(--orange);margin-bottom:.75rem;}
+
+/* HW images */
+.hw-imgs-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.hw-img-thumb{position:relative;width:80px;height:80px;}
+.hw-img-thumb img{width:80px;height:80px;object-fit:cover;border-radius:6px;border:1px solid var(--border);}
+.hw-img-thumb .rm-img{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.55);color:white;border:none;border-radius:50%;width:18px;height:18px;font-size:.65rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.hw-add-img-btn{width:80px;height:80px;border:1.5px dashed var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);font-size:1.5rem;background:transparent;transition:all .12s;}
+.hw-add-img-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg);}
+
+/* DRAWING CANVAS */
+.drawing-toolbar{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap;}
+.draw-tool-btn{padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-size:.75rem;cursor:pointer;background:var(--bg2);color:var(--text2);transition:all .1s;}
+.draw-tool-btn.active{background:var(--accent);color:white;border-color:var(--accent);}
+.draw-canvas{border:1px solid var(--border);border-radius:8px;cursor:crosshair;background:white;display:block;touch-action:none;}
+.color-swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .1s;}
+.color-swatch.active{border-color:var(--text);transform:scale(1.15);}
+.stroke-select{padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:.75rem;background:var(--bg2);color:var(--text);}
+
+/* ===== GAMIFICATION ===== */
+.level-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.xp-bar-wrap{background:var(--bg);border-radius:20px;height:6px;overflow:hidden;margin-top:3px;}
+.xp-bar{height:100%;background:linear-gradient(90deg,var(--gold),#ff9f43);border-radius:20px;transition:width .5s ease;}
+.student-stats-panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:1rem;}
+.student-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px;}
+.stat-card{background:var(--bg);border-radius:8px;padding:10px;text-align:center;}
+.stat-card .stat-val{font-size:1.3rem;font-weight:700;color:var(--accent);}
+.stat-card .stat-label{font-size:.7rem;color:var(--text3);margin-top:2px;}
+.achievement{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;font-size:.72rem;font-weight:600;margin:2px;cursor:default;}
+.achievement.unlocked{background:var(--orange-bg);color:var(--orange);}
+.achievement.locked{background:var(--bg);color:var(--text3);opacity:.5;filter:grayscale(1);}
+
+/* ===== STUDENT VIEW ===== */
+#student-panel{display:none;}
+.student-view{max-width:720px;margin:0 auto;padding:1.5rem;}
+.sv-hero{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;}
+.sv-hero-top{display:flex;align-items:center;gap:14px;margin-bottom:1rem;}
+.sv-avatar{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:white;}
+.sv-name-wrap h1{font-size:1.25rem;font-weight:700;}
+.sv-name-wrap p{font-size:.82rem;color:var(--text3);}
+.sv-level-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.sv-xp-wrap{flex:1;}
+.sv-xp-label{font-size:.72rem;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;}
+.sv-tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:9px;margin-bottom:1.25rem;border:1px solid var(--border);}
+.sv-tab{flex:1;padding:7px;border:none;background:transparent;border-radius:7px;font-size:.82rem;cursor:pointer;color:var(--text2);font-weight:500;transition:all .12s;text-align:center;}
+.sv-tab.active{background:white;color:var(--accent);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+
+/* STUDENT BLOCKS */
+.view-block{margin-bottom:1.25rem;}
+.view-block h1{font-size:1.4rem;font-weight:700;margin-bottom:.4rem;}
+.view-block h2{font-size:1.1rem;font-weight:700;margin-bottom:.35rem;}
+.view-block h3{font-size:.95rem;font-weight:700;margin-bottom:.3rem;}
+.view-block p{font-size:.92rem;line-height:1.75;color:var(--text);}
+.view-block img{max-width:100%;border-radius:8px;}
+.img-caption{font-size:.75rem;color:var(--text3);margin-top:4px;}
+.video-wrap{position:relative;padding-bottom:56.25%;height:0;border-radius:8px;overflow:hidden;}
+.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;}
+.formula-display{padding:12px 16px;background:var(--bg);border-radius:8px;overflow-x:auto;font-size:1.05rem;}
+.callout-block{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-bg);border-radius:0 8px 8px 0;font-size:.9rem;line-height:1.6;}
+.callout-block.warn{border-color:var(--orange);background:var(--orange-bg);}
+.callout-block.success{border-color:var(--green);background:var(--green-bg);}
+.divider-block{border:none;border-top:1px solid var(--border);margin:.5rem 0;}
+.file-download-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;text-decoration:none;color:var(--text);font-size:.875rem;font-weight:500;transition:all .12s;}
+.file-download-btn:hover{background:var(--bg);transform:translateY(-1px);}
+
+/* QUIZ VIEW */
+.quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.quiz-card .question{font-weight:600;font-size:.93rem;margin-bottom:12px;line-height:1.5;}
+.quiz-opt{display:flex;align-items:center;gap:10px;padding:9px 13px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;cursor:pointer;font-size:.88rem;transition:all .15s;}
+.quiz-opt:hover{background:var(--bg);}
+.quiz-opt.correct{background:var(--green-bg);border-color:#a9e6b8;color:var(--green);}
+.quiz-opt.wrong{background:var(--red-bg);border-color:#ffc9c9;color:var(--red);}
+.quiz-opt.selected{border-color:var(--accent);background:var(--accent-bg);}
+.quiz-check-btn{margin-top:8px;padding:8px 18px;background:var(--accent);color:white;border:none;border-radius:7px;font-size:.85rem;cursor:pointer;}
+.quiz-result{margin-top:10px;font-size:.85rem;font-weight:600;}
+.quiz-result.ok{color:var(--green);}
+.quiz-result.fail{color:var(--red);}
+.xp-gain{display:inline-block;background:var(--orange-bg);color:var(--orange);font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:20px;margin-left:8px;animation:popIn .3s ease;}
+@keyframes popIn{from{transform:scale(.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+/* HW STUDENT VIEW */
+.hw-list{display:flex;flex-direction:column;gap:10px;}
+.hw-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.hw-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.hw-title{font-weight:600;font-size:.9rem;}
+.hw-deadline{font-size:.75rem;padding:3px 8px;border-radius:20px;white-space:nowrap;}
+.hw-deadline.upcoming{background:var(--orange-bg);color:var(--orange);}
+.hw-deadline.overdue{background:var(--red-bg);color:var(--red);}
+.hw-deadline.done{background:var(--green-bg);color:var(--green);}
+.hw-images-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.hw-images-row img{width:80px;height:80px;object-fit:cover;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:transform .1s;}
+.hw-images-row img:hover{transform:scale(1.04);}
+.hw-text{font-size:.87rem;color:var(--text2);line-height:1.6;margin-bottom:10px;}
+.hw-submit-area{border-top:1px solid var(--border);padding-top:10px;}
+.hw-submit-area label{font-size:.78rem;font-weight:600;color:var(--text2);display:block;margin-bottom:5px;}
+.hw-submit-textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:.85rem;resize:vertical;min-height:60px;background:var(--bg);}
+.hw-submit-btn{margin-top:6px;padding:7px 14px;background:var(--green);color:white;border:none;border-radius:7px;font-size:.82rem;cursor:pointer;font-weight:600;}
+.hw-submit-btn:disabled{background:#aaa;cursor:default;}
+.hw-status-done{display:flex;align-items:center;gap:6px;color:var(--green);font-size:.82rem;font-weight:600;margin-top:6px;}
+
+/* ACHIEVEMENTS PANEL */
+.achievements-grid{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0;}
+
+/* LIGHTBOX */
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;align-items:center;justify-content:center;}
+.lightbox.show{display:flex;}
+.lightbox img{max-width:90vw;max-height:90vh;border-radius:8px;}
+.lightbox-close{position:fixed;top:16px;right:16px;background:rgba(255,255,255,.2);border:none;color:white;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:1.2rem;}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:500;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+.toast{background:var(--text);color:white;padding:10px 16px;border-radius:9px;font-size:.85rem;font-weight:500;animation:slideUp .25s ease;pointer-events:none;box-shadow:var(--shadow-md);}
+.toast.green{background:var(--green);}
+.toast.orange{background:var(--orange);}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;}
+.modal{background:var(--bg2);border-radius:14px;padding:1.75rem;width:100%;max-width:440px;box-shadow:var(--shadow-md);}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:1rem;}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:1.25rem;}
+
+/* LEVEL COLORS */
+.lvl-1{background:#dff0d8;color:#285a1f;}
+.lvl-2{background:#d1ecf1;color:#0c5460;}
+.lvl-3{background:#fff3cd;color:#856404;}
+.lvl-4{background:#f8d7da;color:#721c24;}
+.lvl-5{background:#e2d9f3;color:#432874;}
+
+@media(max-width:680px){
+  .tutor-layout{grid-template-columns:1fr;}
+  .sidebar{border-right:none;border-bottom:1px solid var(--border);max-height:260px;}
+  .student-stats-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+<div class="toast-container" id="toasts"></div>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">📐</div>
+      <h1>МатЛаб</h1>
+    </div>
+    <p>Платформа репетитора</p>
+    <div class="auth-tabs">
+      <button class="tab-btn active" onclick="setAuthTab('tutor')">Репетитор</button>
+      <button class="tab-btn" onclick="setAuthTab('student')">Ученик</button>
+    </div>
+    <div id="tab-tutor">
+      <div class="field"><label>Мастер-пароль</label><input type="password" id="tutor-pass" placeholder="Ваш пароль"></div>
+      <button class="btn-primary" onclick="loginTutor()">Войти</button>
+    </div>
+    <div id="tab-student" style="display:none">
+      <div class="field"><label>Логин</label><input type="text" id="stu-login" placeholder="ivanov"></div>
+      <div class="field"><label>Пароль</label><input type="password" id="stu-pass" placeholder="Пароль"></div>
+      <button class="btn-primary" onclick="loginStudent()">Войти</button>
+    </div>
+    <div id="auth-error" class="error-msg"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-brand"><div class="topbar-brand-icon">📐</div>МатЛаб</div>
+      <span id="topbar-role" class="topbar-role role-tutor">Репетитор</span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="btn-sm" id="btn-github-settings" onclick="openGitHubModal()">⚙ GitHub</button>
+      <button class="btn-sm btn-danger-sm" onclick="logout()">Выйти</button>
+    </div>
+  </div>
+
+  <!-- TUTOR -->
+  <div id="tutor-panel">
+    <div class="tutor-layout">
+      <div class="sidebar">
+        <div class="sidebar-section-title">Ученики</div>
+        <div id="students-list"></div>
+        <div class="add-student-form">
+          <div class="sidebar-section-title" style="margin-top:0;">Добавить ученика</div>
+          <input type="text" id="new-name" placeholder="Имя (Иванова А.)">
+          <input type="text" id="new-login" placeholder="Логин (ivanova)">
+          <input type="password" id="new-password" placeholder="Пароль">
+          <button class="btn-add" onclick="addStudent()">+ Добавить</button>
+        </div>
+      </div>
+      <div class="editor-area" id="editor-area">
+        <div class="editor-empty" id="editor-empty">
+          <div class="empty-icon">👈</div>
+          <div>Выберите ученика для редактирования</div>
+        </div>
+        <div id="editor-content" style="display:none">
+          <div class="editor-header">
+            <h2 id="editor-student-name">Страница ученика</h2>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button class="save-btn" onclick="savePage()">💾 Сохранить</button>
+              <span class="saved-notice" id="saved-notice">✓ Сохранено</span>
+            </div>
+          </div>
+          <div class="github-info" id="github-info" style="display:none">
+            ⚠ GitHub не настроен — данные только локально. <a href="#" onclick="openGitHubModal();return false;">Настроить →</a>
+          </div>
+
+          <!-- STATS PANEL (tutor view) -->
+          <div class="student-stats-panel" id="student-stats-panel"></div>
+
+          <!-- EDITOR TABS -->
+          <div class="editor-tabs">
+            <button class="editor-tab active" id="etab-blocks" onclick="switchEditorTab('blocks')">📄 Материалы</button>
+            <button class="editor-tab" id="etab-hw" onclick="switchEditorTab('hw')">📋 Домашние задания</button>
+            <button class="editor-tab" id="etab-xp" onclick="switchEditorTab('xp')">🏆 Уровень и достижения</button>
+          </div>
+
+          <!-- TAB: BLOCKS -->
+          <div id="etab-content-blocks">
+            <div class="toolbar">
+              <div class="toolbar-section">
+                <button class="tool-btn" onclick="addBlock('heading')">H Заголовок</button>
+                <button class="tool-btn" onclick="addBlock('text')">✏ Текст</button>
+                <button class="tool-btn" onclick="addBlock('callout')">💡 Заметка</button>
+                <button class="tool-btn" onclick="addBlock('divider')">— Разделитель</button>
+              </div>
+              <div class="toolbar-divider"></div>
+              <div class="toolbar-section">
+                <button class="tool-btn" onclick="addBlock('formula')">∑ Формула</button>
+                <button class="tool-btn" onclick="addBlock('image')">🖼 Картинка</button>
+                <button class="tool-btn" onclick="addBlock('video')">▶ Видео</button>
+                <button class="tool-btn" onclick="addBlock('drawing')">✏️ Рисунок</button>
+              </div>
+              <div class="toolbar-divider"></div>
+              <div class="toolbar-section">
+                <button class="tool-btn" onclick="addBlock('quiz')">❓ Тест</button>
+                <button class="tool-btn" onclick="addBlock('file')">📎 Файл</button>
+              </div>
+            </div>
+            <div class="blocks-list" id="blocks-list"></div>
+          </div>
+
+          <!-- TAB: HOMEWORK -->
+          <div id="etab-content-hw" style="display:none">
+            <div style="margin-bottom:1rem;">
+              <button class="btn-add" style="width:auto;padding:8px 16px;" onclick="openAddHWModal()">+ Новое задание</button>
+            </div>
+            <div id="hw-editor-list"></div>
+          </div>
+
+          <!-- TAB: XP/LEVEL -->
+          <div id="etab-content-xp" style="display:none">
+            <div id="xp-editor-panel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT -->
+  <div id="student-panel">
+    <div class="student-view">
+      <div class="sv-hero" id="sv-hero"></div>
+      <div class="sv-tabs">
+        <button class="sv-tab active" id="svtab-materials" onclick="switchStudentTab('materials')">📄 Материалы</button>
+        <button class="sv-tab" id="svtab-hw" onclick="switchStudentTab('hw')">📋 Задания</button>
+        <button class="sv-tab" id="svtab-achievements" onclick="switchStudentTab('achievements')">🏆 Достижения</button>
+      </div>
+      <div id="svtab-content-materials"><div id="sv-blocks"></div></div>
+      <div id="svtab-content-hw" style="display:none"><div id="sv-hw-list" class="hw-list"></div></div>
+      <div id="svtab-content-achievements" style="display:none"><div id="sv-achievements"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="github-modal" style="display:none" class="modal-overlay">
+  <div class="modal">
+    <h3>⚙ GitHub Sync</h3>
+    <p style="font-size:.82rem;color:var(--text2);margin-bottom:1rem;">Создайте Personal Access Token (<code>repo</code>) на <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a></p>
+    <div class="field"><label>GitHub Username</label><input type="text" id="gh-user" placeholder="your-username"></div>
+    <div class="field"><label>Репозиторий</label><input type="text" id="gh-repo" placeholder="my-tutor"></div>
+    <div class="field"><label>Personal Access Token</label><input type="password" id="gh-token" placeholder="ghp_..."></div>
+    <div class="modal-actions">
+      <button class="btn-sm" onclick="document.getElementById('github-modal').style.display='none'">Отмена</button>
+      <button class="btn-primary" style="width:auto;padding:8px 18px;" onclick="saveGitHubConfig()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div id="hw-modal" style="display:none" class="modal-overlay">
+  <div class="modal" style="max-width:520px;">
+    <h3 id="hw-modal-title">📋 Новое задание</h3>
+    <div class="field"><label>Название задания</label><input type="text" id="hwm-title" placeholder="Задание по теме: квадратные уравнения"></div>
+    <div class="field"><label>Описание / условие</label><textarea id="hwm-text" style="width:100%;min-height:80px;padding:8px;border:1px solid var(--border);border-radius:7px;font-size:.88rem;background:var(--bg);color:var(--text);" placeholder="Описание задания..."></textarea></div>
+    <div class="field">
+      <label>Дедлайн</label>
+      <input type="date" id="hwm-deadline" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;font-size:.88rem;background:var(--bg);color:var(--text);">
+    </div>
+    <div class="field">
+      <label>Картинки к заданию (условие, схемы)</label>
+      <div class="hw-imgs-grid" id="hwm-imgs"></div>
+      <label for="hwm-img-input" class="hw-add-img-btn" style="display:flex;width:80px;height:80px;margin-top:6px;">+</label>
+      <input type="file" id="hwm-img-input" accept="image/*" multiple style="display:none" onchange="hwModalAddImages(event)">
+    </div>
+    <div class="field">
+      <label>Баллы XP за выполнение</label>
+      <input type="number" id="hwm-xp" value="10" min="0" max="100" style="width:100px;padding:8px;border:1px solid var(--border);border-radius:7px;font-size:.88rem;background:var(--bg);color:var(--text);">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sm" onclick="document.getElementById('hw-modal').style.display='none'">Отмена</button>
+      <button class="btn-primary" style="width:auto;padding:8px 18px;" onclick="saveHW()">Сохранить задание</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIG & DATA
+// ============================================================
+const MASTER_PASS = 'tutor123';
+
+const ACHIEVEMENTS_DEF = [
+  {id:'first_quiz', icon:'🎯', name:'Первый тест', desc:'Пройти первый тест', xp:5},
+  {id:'quiz5',     icon:'🔥', name:'5 тестов',    desc:'Пройти 5 тестов верно', xp:15},
+  {id:'quiz20',    icon:'⚡', name:'20 тестов',   desc:'Пройти 20 тестов верно', xp:50},
+  {id:'hw1',       icon:'📝', name:'Первое ДЗ',   desc:'Сдать первое домашнее задание', xp:10},
+  {id:'hw10',      icon:'📚', name:'10 ДЗ',       desc:'Сдать 10 домашних заданий', xp:40},
+  {id:'streak3',   icon:'🗓', name:'3 дня подряд',desc:'Заходить 3 дня подряд', xp:20},
+  {id:'lvl5',      icon:'🌟', name:'Уровень 5',   desc:'Достичь 5-го уровня', xp:0},
+  {id:'lvl10',     icon:'💎', name:'Уровень 10',  desc:'Достичь 10-го уровня', xp:0},
+];
+
+const LEVEL_COLORS = ['lvl-1','lvl-1','lvl-2','lvl-2','lvl-3','lvl-3','lvl-4','lvl-4','lvl-5','lvl-5'];
+
+function xpForLevel(l){ return l*l*50; }
+function getLevelFromXP(xp){
+  let l=1;
+  while(xpForLevel(l+1)<=xp && l<99) l++;
+  return l;
+}
+
+const AVATAR_COLORS=['#4263eb','#7048e8','#2f9e44','#e67700','#c92a2a','#0c8599','#5c7cfa','#d6336c'];
+function avatarColor(login){ let h=0; for(let c of login) h=c.charCodeAt(0)+((h<<5)-h); return AVATAR_COLORS[Math.abs(h)%AVATAR_COLORS.length]; }
+function initials(name){ return name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+
+const DEMO_STUDENTS = [
+  {
+    name:'Иванова Аня', login:'anya', password:'math1',
+    blocks:[
+      {id:'b1',type:'heading',data:{text:'Квадратные уравнения',level:'h2'}},
+      {id:'b2',type:'text',data:{text:'Квадратное уравнение — это уравнение вида ax² + bx + c = 0, где a ≠ 0.'}},
+      {id:'b3',type:'formula',data:{tex:'D = b^2 - 4ac'}},
+      {id:'b4',type:'quiz',data:{question:'Дискриминант уравнения x²-5x+6=0 равен:',options:['0','1','−1','1'],correct:1,hint:'D=25−24=1'}},
+    ],
+    homework:[
+      {id:'hw1',title:'Решить 10 уравнений',text:'Стр. 45, задачи 1–10',deadline:'2025-07-20',images:[],xp:15,done:false,answer:''}
+    ],
+    xp:120, achievements:['first_quiz'], quizCorrect:3, hwDone:1, streak:1, lastLogin:''
+  },
+  {
+    name:'Петров Коля', login:'kolya', password:'geom2',
+    blocks:[
+      {id:'c1',type:'heading',data:{text:'Теорема Пифагора',level:'h2'}},
+      {id:'c2',type:'callout',data:{text:'В прямоугольном треугольнике: квадрат гипотенузы = сумма квадратов катетов.',color:'default'}},
+      {id:'c3',type:'formula',data:{tex:'a^2 + b^2 = c^2'}},
+    ],
+    homework:[], xp:45, achievements:[], quizCorrect:0, hwDone:0, streak:0, lastLogin:''
+  }
+];
+
+function getData(){
+  const d=localStorage.getItem('tutor_data_v2');
+  if(d) return JSON.parse(d);
+  const init={students:DEMO_STUDENTS};
+  localStorage.setItem('tutor_data_v2',JSON.stringify(init));
+  return init;
+}
+function setData(d){localStorage.setItem('tutor_data_v2',JSON.stringify(d));}
+function getGH(){const d=localStorage.getItem('gh_config');return d?JSON.parse(d):null;}
+function setGH(cfg){localStorage.setItem('gh_config',JSON.stringify(cfg));}
+
+// ============================================================
+// AUTH
+// ============================================================
+let currentRole=null, currentStudent=null, currentEditLogin=null;
+
+function setAuthTab(tab){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',(i===0&&tab==='tutor')||(i===1&&tab==='student')));
+  document.getElementById('tab-tutor').style.display=tab==='tutor'?'block':'none';
+  document.getElementById('tab-student').style.display=tab==='student'?'block':'none';
+  document.getElementById('auth-error').textContent='';
+}
+function loginTutor(){
+  if(document.getElementById('tutor-pass').value!==MASTER_PASS){document.getElementById('auth-error').textContent='Неверный пароль';return;}
+  currentRole='tutor';
+  document.getElementById('topbar-role').textContent='🎓 Репетитор';
+  document.getElementById('topbar-role').className='topbar-role role-tutor';
+  document.getElementById('btn-github-settings').style.display='';
+  showApp('tutor');
+}
+function loginStudent(){
+  const login=document.getElementById('stu-login').value.trim().toLowerCase();
+  const pass=document.getElementById('stu-pass').value;
+  const data=getData();
+  const stu=data.students.find(s=>s.login===login&&s.password===pass);
+  if(!stu){document.getElementById('auth-error').textContent='Неверный логин или пароль';return;}
+  currentRole='student'; currentStudent=stu;
+  // streak
+  const today=new Date().toDateString();
+  if(stu.lastLogin!==today){
+    const data2=getData();
+    const s2=data2.students.find(x=>x.login===login);
+    const yesterday=new Date(Date.now()-86400000).toDateString();
+    s2.streak=(s2.lastLogin===yesterday)?(s2.streak||0)+1:1;
+    s2.lastLogin=today;
+    setData(data2);
+    currentStudent=s2;
+    if(s2.streak>=3) checkAndGrantAchievement(s2,'streak3');
+  }
+  document.getElementById('topbar-role').textContent='📚 '+stu.name;
+  document.getElementById('topbar-role').className='topbar-role role-student';
+  document.getElementById('btn-github-settings').style.display='none';
+  showApp('student');
+}
+function showApp(role){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('tutor-panel').style.display=role==='tutor'?'block':'none';
+  document.getElementById('student-panel').style.display=role==='student'?'block':'none';
+  if(role==='tutor') renderSidebar();
+  else renderStudentView();
+}
+function logout(){
+  currentRole=null;currentStudent=null;currentEditLogin=null;
+  document.getElementById('auth-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  ['tutor-pass','stu-login','stu-pass'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('auth-error').textContent='';
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg,type=''){
+  const t=document.createElement('div');
+  t.className='toast'+(type?' '+type:'');
+  t.textContent=msg;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(()=>t.remove(),2800);
+}
+
+// ============================================================
+// SIDEBAR
+// ============================================================
+function renderSidebar(){
+  const data=getData();
+  const list=document.getElementById('students-list');
+  list.innerHTML='';
+  data.students.forEach(stu=>{
+    const xp=stu.xp||0;
+    const lvl=getLevelFromXP(xp);
+    const div=document.createElement('div');
+    div.className='student-item'+(currentEditLogin===stu.login?' active':'');
+    const col=avatarColor(stu.login);
+    div.innerHTML=`
+      <div class="student-avatar" style="background:${col}">${initials(stu.name)}</div>
+      <div class="student-info">
+        <div class="sname">${esc(stu.name)}</div>
+        <div class="smeta">@${esc(stu.login)}</div>
+      </div>
+      <span class="student-xp-badge">Ур. ${lvl}</span>
+      <span class="del-btn" onclick="deleteStudent('${stu.login}',event)">✕</span>`;
+    div.onclick=(e)=>{if(!e.target.classList.contains('del-btn'))openEditor(stu.login);};
+    list.appendChild(div);
+  });
+  document.getElementById('github-info').style.display=getGH()?'none':'block';
+}
+function deleteStudent(login,e){
+  e.stopPropagation();
+  if(!confirm('Удалить ученика и все данные?'))return;
+  const data=getData();
+  data.students=data.students.filter(s=>s.login!==login);
+  setData(data);
+  if(currentEditLogin===login){currentEditLogin=null;document.getElementById('editor-empty').style.display='flex';document.getElementById('editor-content').style.display='none';}
+  renderSidebar();
+}
+function addStudent(){
+  const name=document.getElementById('new-name').value.trim();
+  const login=document.getElementById('new-login').value.trim().toLowerCase();
+  const password=document.getElementById('new-password').value.trim();
+  if(!name||!login||!password){showToast('Заполните все поля');return;}
+  const data=getData();
+  if(data.students.find(s=>s.login===login)){showToast('Такой логин уже есть');return;}
+  data.students.push({name,login,password,blocks:[],homework:[],xp:0,achievements:[],quizCorrect:0,hwDone:0,streak:0,lastLogin:''});
+  setData(data);
+  ['new-name','new-login','new-password'].forEach(id=>document.getElementById(id).value='');
+  renderSidebar();
+  openEditor(login);
+  showToast('Ученик добавлен!','green');
+}
+
+// ============================================================
+// EDITOR
+// ============================================================
+let currentEditorTab='blocks';
+
+function openEditor(login){
+  currentEditLogin=login;
+  const data=getData();
+  const stu=data.students.find(s=>s.login===login);
+  document.getElementById('editor-empty').style.display='none';
+  document.getElementById('editor-content').style.display='block';
+  document.getElementById('editor-student-name').textContent='📄 '+stu.name;
+  renderStudentStatsPanel(stu);
+  switchEditorTab(currentEditorTab);
+  renderSidebar();
+}
+function renderStudentStatsPanel(stu){
+  const xp=stu.xp||0;
+  const lvl=getLevelFromXP(xp);
+  const nextXP=xpForLevel(lvl+1);
+  const curXP=xpForLevel(lvl);
+  const pct=Math.round((xp-curXP)/(nextXP-curXP)*100);
+  const col=avatarColor(stu.login);
+  document.getElementById('student-stats-panel').innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+      <div class="student-avatar" style="background:${col};width:40px;height:40px;border-radius:9px;font-size:.9rem;">${initials(stu.name)}</div>
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-weight:700;font-size:.95rem;">${esc(stu.name)}</span>
+          <span class="level-badge ${LEVEL_COLORS[Math.min(lvl-1,9)]}">⭐ Ур. ${lvl}</span>
+        </div>
+        <div style="font-size:.75rem;color:var(--text3);margin-top:2px;">XP: ${xp} / ${nextXP}</div>
+        <div class="xp-bar-wrap" style="width:200px;margin-top:4px;"><div class="xp-bar" style="width:${pct}%"></div></div>
+      </div>
+      <div style="text-align:right;">
+        <button class="btn-sm" onclick="giveXP('${stu.login}',10)" title="Дать +10 XP" style="font-size:.75rem;">+10 XP</button>
+      </div>
+    </div>
+    <div class="student-stats-grid">
+      <div class="stat-card"><div class="stat-val">${xp}</div><div class="stat-label">Всего XP</div></div>
+      <div class="stat-card"><div class="stat-val">${stu.quizCorrect||0}</div><div class="stat-label">Тестов верно</div></div>
+      <div class="stat-card"><div class="stat-val">${stu.hwDone||0}</div><div class="stat-label">ДЗ сдано</div></div>
+      <div class="stat-card"><div class="stat-val">${stu.streak||0}</div><div class="stat-label">Дней подряд</div></div>
+    </div>`;
+}
+function giveXP(login,amount){
+  const data=getData();
+  const stu=data.students.find(s=>s.login===login);
+  const oldLvl=getLevelFromXP(stu.xp||0);
+  stu.xp=(stu.xp||0)+amount;
+  const newLvl=getLevelFromXP(stu.xp);
+  setData(data);
+  renderStudentStatsPanel(stu);
+  renderSidebar();
+  showToast(`+${amount} XP для ${stu.name}`,'orange');
+  if(newLvl>oldLvl) showToast(`🎉 ${stu.name} достиг уровня ${newLvl}!`,'green');
+}
+
+function switchEditorTab(tab){
+  currentEditorTab=tab;
+  ['blocks','hw','xp'].forEach(t=>{
+    document.getElementById('etab-'+t).classList.toggle('active',t===tab);
+    document.getElementById('etab-content-'+t).style.display=t===tab?'block':'none';
+  });
+  if(!currentEditLogin) return;
+  const data=getData();
+  const stu=data.students.find(s=>s.login===currentEditLogin);
+  if(tab==='blocks') renderBlocks(stu.blocks);
+  else if(tab==='hw') renderHWEditor(stu);
+  else if(tab==='xp') renderXPEditor(stu);
+}
+
+// ============================================================
+// DND BLOCK EDITOR
+// ============================================================
+let dragSrcId=null;
+
+function renderBlocks(blocks){
+  const list=document.getElementById('blocks-list');
+  list.innerHTML='';
+  blocks.forEach((block,idx)=>{
+    const el=createBlockEl(block,idx,blocks.length);
+    list.appendChild(el);
+  });
+  renderAllFormulas();
+  initDrawingCanvases();
+}
+
+function createBlockEl(block,idx,total){
+  const div=document.createElement('div');
+  div.className='block';
+  div.dataset.id=block.id;
+  div.draggable=true;
+  div.addEventListener('dragstart',e=>{dragSrcId=block.id;div.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+  div.addEventListener('dragend',()=>{div.classList.remove('dragging');document.querySelectorAll('.block').forEach(b=>b.classList.remove('drag-over'));});
+  div.addEventListener('dragover',e=>{e.preventDefault();if(dragSrcId!==block.id){div.classList.add('drag-over');}});
+  div.addEventListener('dragleave',()=>div.classList.remove('drag-over'));
+  div.addEventListener('drop',e=>{
+    e.preventDefault();
+    div.classList.remove('drag-over');
+    if(dragSrcId&&dragSrcId!==block.id){
+      const data=getData();
+      const stu=data.students.find(s=>s.login===currentEditLogin);
+      const fromIdx=stu.blocks.findIndex(b=>b.id===dragSrcId);
+      const toIdx=stu.blocks.findIndex(b=>b.id===block.id);
+      const [moved]=stu.blocks.splice(fromIdx,1);
+      stu.blocks.splice(toIdx,0,moved);
+      setData(data);
+      renderBlocks(stu.blocks);
+    }
+  });
+
+  const typeNames={heading:'Заголовок',text:'Текст',formula:'Формула',image:'Картинка',video:'Видео',quiz:'Тест',callout:'Заметка',divider:'Разделитель',file:'Файл',drawing:'Рисунок'};
+  let content='';
+  switch(block.type){
+    case 'heading':
+      content=`<div class="block-content">
+        <label>Уровень</label>
+        <select onchange="updateBlock('${block.id}','level',this.value)" style="margin-bottom:8px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);">
+          <option value="h1"${block.data.level==='h1'?' selected':''}>H1 — Крупный</option>
+          <option value="h2"${block.data.level==='h2'?' selected':''}>H2 — Средний</option>
+          <option value="h3"${block.data.level==='h3'?' selected':''}>H3 — Маленький</option>
+        </select>
+        <input type="text" value="${esc(block.data.text||'')}" placeholder="Заголовок..." oninput="updateBlock('${block.id}','text',this.value)">
+      </div>`;
+      break;
+    case 'text':
+      content=`<div class="block-content"><textarea placeholder="Введите текст..." oninput="updateBlock('${block.id}','text',this.value)">${esc(block.data.text||'')}</textarea></div>`;
+      break;
+    case 'formula':
+      content=`<div class="block-content">
+        <label>LaTeX формула</label>
+        <input type="text" value="${esc(block.data.tex||'')}" placeholder="\\frac{-b \\pm \\sqrt{D}}{2a}" oninput="updateBlock('${block.id}','tex',this.value);renderFormula(this,this.nextElementSibling)">
+        <div class="formula-preview" id="fp-${block.id}"></div>
+      </div>`;
+      break;
+    case 'image':
+      content=`<div class="block-content">
+        <label>URL или загрузить</label>
+        <input type="text" value="${esc(block.data.url||'')}" placeholder="https://..." oninput="updateBlock('${block.id}','url',this.value)">
+        <div style="margin-top:6px;"><label style="cursor:pointer;color:var(--accent);font-size:.8rem;">📁 Выбрать файл <input type="file" accept="image/*" style="display:none" onchange="loadImage(event,'${block.id}')"></label></div>
+        ${block.data.url?`<img src="${block.data.url}" class="img-preview" onerror="this.style.display='none'">`:''}
+        <label style="margin-top:8px;">Подпись</label>
+        <input type="text" value="${esc(block.data.caption||'')}" placeholder="Подпись..." oninput="updateBlock('${block.id}','caption',this.value)">
+      </div>`;
+      break;
+    case 'video':
+      content=`<div class="block-content">
+        <label>YouTube ссылка</label>
+        <input type="text" value="${esc(block.data.url||'')}" placeholder="https://youtube.com/watch?v=..." oninput="updateBlock('${block.id}','url',this.value)">
+        <label style="margin-top:8px;">Подпись</label>
+        <input type="text" value="${esc(block.data.caption||'')}" placeholder="..." oninput="updateBlock('${block.id}','caption',this.value)">
+      </div>`;
+      break;
+    case 'callout': {
+      const ccolor=block.data.color||'default';
+      content=`<div class="block-content">
+        <label>Стиль</label>
+        <select onchange="updateBlock('${block.id}','color',this.value)" style="margin-bottom:8px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);">
+          <option value="default"${ccolor==='default'?' selected':''}>🔵 Синий (инфо)</option>
+          <option value="warn"${ccolor==='warn'?' selected':''}>🟡 Жёлтый (внимание)</option>
+          <option value="success"${ccolor==='success'?' selected':''}>🟢 Зелёный (совет)</option>
+        </select>
+        <textarea placeholder="Текст заметки..." oninput="updateBlock('${block.id}','text',this.value)">${esc(block.data.text||'')}</textarea>
+      </div>`;
+      break;
+    }
+    case 'divider':
+      content=`<div class="block-content" style="color:var(--text3);font-size:.82rem;text-align:center;">— разделитель —</div>`;
+      break;
+    case 'file':
+      content=`<div class="block-content">
+        <label>URL файла</label>
+        <input type="text" value="${esc(block.data.url||'')}" placeholder="https://..." oninput="updateBlock('${block.id}','url',this.value)">
+        <label style="margin-top:8px;">Название кнопки</label>
+        <input type="text" value="${esc(block.data.label||'Скачать')}" placeholder="Скачать файл" oninput="updateBlock('${block.id}','label',this.value)">
+      </div>`;
+      break;
+    case 'quiz': {
+      const opts=block.data.options||['','','',''];
+      const correct=block.data.correct||0;
+      const optsHtml=opts.map((opt,oi)=>`
+        <div class="quiz-option-row">
+          <input type="radio" name="qc-${block.id}" ${oi===correct?'checked':''} onchange="updateBlock('${block.id}','correct',${oi})" title="Правильный">
+          <input type="text" value="${esc(opt)}" placeholder="Вариант ${oi+1}" oninput="updateOption('${block.id}',${oi},this.value)">
+          ${opts.length>2?`<button class="rm-opt" onclick="removeOption('${block.id}',${oi})">✕</button>`:''}
+        </div>`).join('');
+      content=`<div class="block-content">
+        <label>Вопрос</label>
+        <input type="text" value="${esc(block.data.question||'')}" placeholder="Задайте вопрос..." oninput="updateBlock('${block.id}','question',this.value)">
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+          <label>XP за верный ответ:</label>
+          <input type="number" value="${block.data.xp||5}" min="0" max="50" style="width:60px;padding:5px;border:1px solid var(--border);border-radius:6px;font-size:.82rem;background:var(--bg);color:var(--text);" oninput="updateBlock('${block.id}','xp',+this.value)">
+        </div>
+        <label style="margin-top:8px;">Варианты <small style="color:var(--text3)">(🔘 = правильный)</small></label>
+        <div class="quiz-options" id="qopts-${block.id}">${optsHtml}</div>
+        <button class="add-opt-btn" onclick="addOption('${block.id}')">+ Вариант</button>
+        <label style="margin-top:8px;">Подсказка после ответа</label>
+        <input type="text" value="${esc(block.data.hint||'')}" placeholder="Необязательно" oninput="updateBlock('${block.id}','hint',this.value)">
+      </div>`;
+      break;
+    }
+    case 'drawing':
+      content=`<div class="block-content">
+        <div class="drawing-toolbar" id="dtoolbar-${block.id}">
+          <button class="draw-tool-btn active" id="dtool-pen-${block.id}" onclick="setDrawTool('${block.id}','pen')">✏ Карандаш</button>
+          <button class="draw-tool-btn" id="dtool-line-${block.id}" onclick="setDrawTool('${block.id}','line')">/ Линия</button>
+          <button class="draw-tool-btn" id="dtool-rect-${block.id}" onclick="setDrawTool('${block.id}','rect')">□ Прямоугольник</button>
+          <button class="draw-tool-btn" id="dtool-circle-${block.id}" onclick="setDrawTool('${block.id}','circle')">○ Круг</button>
+          <button class="draw-tool-btn" id="dtool-eraser-${block.id}" onclick="setDrawTool('${block.id}','eraser')">⌫ Ластик</button>
+          <div style="display:flex;gap:4px;align-items:center;">
+            ${['#1a1a1a','#4263eb','#c92a2a','#2f9e44','#e67700','#7048e8','#f59f00','#ffffff'].map(c=>`<div class="color-swatch ${c==='#1a1a1a'?'active':''}" style="background:${c};border:2px solid ${c==='#ffffff'?'#ccc':c}" onclick="setDrawColor('${block.id}','${c}',this)" id="dcolor-${block.id}-${c.replace('#','')}" data-color="${c}"></div>`).join('')}
+          </div>
+          <select class="stroke-select" id="dsize-${block.id}" onchange="setDrawSize('${block.id}',+this.value)">
+            <option value="2">Тонко</option>
+            <option value="4" selected>Средне</option>
+            <option value="8">Толсто</option>
+            <option value="16">Очень толсто</option>
+          </select>
+          <button class="draw-tool-btn" onclick="clearCanvas('${block.id}')">🗑 Очистить</button>
+          <button class="draw-tool-btn" onclick="saveCanvasToBlock('${block.id}')">💾 Сохранить рисунок</button>
+        </div>
+        <canvas class="draw-canvas" id="canvas-${block.id}" width="620" height="340" data-blockid="${block.id}"></canvas>
+        ${block.data.saved?`<p style="font-size:.75rem;color:var(--text3);margin-top:4px;">✓ Рисунок сохранён</p>`:''}
+      </div>`;
+      break;
+  }
+  div.innerHTML=`
+    <div class="block-handle">
+      <span class="drag-handle" title="Перетащить">⠿</span>
+      <span class="block-type-label">${typeNames[block.type]||block.type}</span>
+      <div class="block-actions">
+        <button class="bact-btn remove" onclick="removeBlock('${block.id}')">Удалить</button>
+      </div>
+    </div>${content}`;
+  return div;
+}
+
+function addBlock(type){
+  if(!currentEditLogin)return;
+  const data=getData();
+  const stu=data.students.find(s=>s.login===currentEditLogin);
+  const id='b'+Date.now();
+  const defaults={
+    heading:{level:'h2',text:''},text:{text:''},formula:{tex:''},
+    image:{url:'',caption:''},video:{url:'',caption:''},
+    quiz:{question:'',options:['','','',''],correct:0,hint:'',xp:5},
+    callout:{text:'',color:'default'},divider:{},
+    file:{url:'',label:'Скачать'},
+    drawing:{saved:'',tool:'pen',color:'#1a1a1a',size:4}
+  };
+  stu.blocks.push({id,type,data:defaults[type]||{}});
+  setData(data);
+  renderBlocks(stu.blocks);
+  setTimeout(()=>{const bl=document.getElementById('blocks-list');if(bl.lastChild)bl.lastChild.scrollIntoView({behavior:'smooth'});},60);
+}
+function removeBlock(id){
+  const data=getData();
+  const stu=data.students.find(s=>s.login===currentEditLogin);
+  stu.blocks=stu.blocks.filter(b=>b.id!==id);
+  setData(data);
+  renderBlocks(stu.blocks);
+}
+function updateBlock(id,key,val){
+  const data=getData();
+  const stu=data.students.find(s=>s.login===currentEditLogin);
+  const block=stu.blocks.find(b=>b.id===id);
+  if(block)block.data[key]=val;
+  setData(data);
+}
+function updateOption(blockId,optIdx,val){
+  const data=getData();
+  const stu=data.students.find(s=>s.login===currentEditLogin);
+  const block=stu.blocks.find(b=>b.id===blockId);
+  if(block)block.data.options[optIdx]=val;
+  setData(data);
+}
+function addOption(blockId){
+  const data=getData();
+  const stu=data.students.find(s=>s.login===currentEditLogin);
+  const block=stu.blocks.find(b=>b.id===blockId);
+  if(block&&block.data.options.length<6)block.data.options.push('');
+  setData(data);renderBlocks(stu.blocks);
+}
+function removeOption(blockId,optIdx){
+  const data=getData();
+  const stu=data.students.find(s=>s.login===currentEditLogin);
+  const block=stu.blocks.find(b=>b.id===blockId);
+  if(block&&block.data.options.length>2){
+    block.data.options.splice(optIdx,1);
+    if(block.data.correct>=block.data.options.length)block.data.correct=0;
+  }
+  setData(data);renderBlocks(stu.blocks);
+}
+function loadImage(event,blockId){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    updateBlock(blockId,'url',e.target.result);
+    const data=getData();
+    const stu=data.students.find(s=>s.login===currentEditLogin);
+    renderBlocks(stu.blocks);
+  };
+  reader.readAsDataURL(file);
+}
+function renderFormula(input,previewEl){
+  if(!window.katex)return;
+  try{previewEl.innerHTML='';window.katex.render(input.value,previewEl,{displayMode:true,throwOnError:false});}
+  catch(e){previewEl.textContent='Ошибка в формуле';}
+}
+function renderAllFormulas(){
+  if(!window.katex){setTimeout(renderAllFormulas,300);return;}
+  document.querySelectorAll('[id^="fp-"]').forEach(el=>{
+    const inp=el.previousElementSibling;
+    if(inp&&inp.value){try{el.innerHTML='';window.katex.render(inp.value,el,{displayMode:true,throwOnError:false});}catch(e){}}
+  });
+}
+
+// ============================================================
+// DRAWING ENGINE
+// ============================================================
+const drawStates={};
+function initDrawingCanvases(){
+  document.querySelectorAll('.draw-canvas').forEach(canvas=>{
+    const bid=canvas.dataset.blockid;
+    if(!drawStates[bid]){
+      drawStates[bid]={tool:'pen',color:'#1a1a1a',size:4,drawing:false,startX:0,startY:0,snapshot:null};
+    }
+    const state=drawStates[bid];
+    const ctx=canvas.getContext('2d');
+    ctx.lineJoin='round';ctx.lineCap='round';
+    // load saved
+    const data=getData();
+    const stu=data.students.find(s=>s.login===currentEditLogin);
+    if(stu){
+      const block=stu.blocks.find(b=>b.id===bid);
+      if(block&&block.data.saved){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0);img.src=block.data.saved;}
+    }
+    function getPos(e){
+      const r=canvas.getBoundingClientRect();
+      const scaleX=canvas.width/r.width;
+      const scaleY=canvas.height/r.height;
+      if(e.touches){return{x:(e.touches[0].clientX-r.left)*scaleX,y:(e.touches[0].clientY-r.top)*scaleY};}
+      return{x:(e.clientX-r.left)*scaleX,y:(e.clientY-r.top)*scaleY};
+    }
+    function startDraw(e){
+      e.preventDefault();
+      state.drawing=true;
+      const p=getPos(e);
+      state.startX=p.x;state.startY=p.y;
+      state.snapshot=ctx.getImageData(0,0,canvas.width,canvas.height);
+      ctx.beginPath();ctx.moveTo(p.x,p.y);
+    }
+    function draw(e){
+      if(!state.drawing)return;
+      e.preventDefault();
+      const p=getPos(e);
+      ctx.lineWidth=state.tool==='eraser'?state.size*3:state.size;
+      if(state.tool==='pen'){
+        ctx.globalCompositeOperation='source-over';
+        ctx.strokeStyle=state.color;
+        ctx.lineTo(p.x,p.y);ctx.stroke();
+      } else if(state.tool==='eraser'){
+        ctx.globalCompositeOperation='destination-out';
+        ctx.strokeStyle='rgba(0,0,0,1)';
+        ctx.lineTo(p.x,p.y);ctx.stroke();
+      } else {
+        ctx.globalCompositeOperation='source-over';
+        ctx.strokeStyle=state.color;
+        ctx.putImageData(state.snapshot,0,0);
+        ctx.beginPath();
+        if(state.tool==='line'){ctx.moveTo(state.startX,state.startY);ctx.lineTo(p.x,p.y);ctx.stroke();}
+        else if(state.tool==='rect'){ctx.strokeRect(state.startX,state.startY,p.x-state.startX,p.y-state.startY);}
+        else if(state.tool==='circle'){
+          const rx=Math.abs(p.x-state.startX)/2,ry=Math.abs(p.y-state.startY)/2;
+          const cx=state.startX+(p.x-state.startX)/2,cy=state.startY+(p.y-state.startY)/2;
+          ctx.ellipse(cx,cy,rx,ry,0,0,2*Math.PI);ctx.stroke();
+        }
+      }
+    }
+    function endDraw(e){
+      if(!state.drawing)return;
+      state.drawing=false;
+      ctx.globalCompositeOperation='source-over';
+    }
+    canvas.removeEventListener('mousedown',canvas._sd);
+    canvas.removeEventListener('mousemove',canvas._md);
+    canvas.removeEventListener('mouseup',canvas._ed);
+    canvas.removeEventListener('mouseleave',canvas._ed);
+    canvas.removeEventListener('touchstart',canvas._sd);
+    canvas.removeEventListener('touchmove',canvas._md);
+    canvas.removeEventListener('touchend',canvas._ed);
+    canvas._sd=startDraw;canvas._md=draw;canvas._ed=endDraw;
+    canvas.addEventListener('mousedown',startDraw);
+    canvas.addEventListener('mousemove',draw);
+    canvas.addEventListener('mouseup',endDraw);
+    canvas.addEventListener('mouseleave',endDraw);
+    canvas.addEventListener('touchstart',startDraw,{passive:false});
+    canvas.addEventListener('touchmove',draw,{passive:false});
+    canvas.addEventListener('touchend',endDraw);
+  });
+}
+function setDrawTool(bid,tool){
+  if(drawStates[bid])drawStates[bid].tool=tool;
+  document.querySelectorAll(`[id^="dtool-"][id$="-${bid}"]`).forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById(`dtool-${tool}-${bid}`);
+  if(el)el.classList.add('active');
+}
+function setDrawColor(bid,color,el){
+  if(drawStates[bid])drawStates[bid].color=color;
+  document.querySelectorAll(`[id^="dcolor-${bid}-"]`).forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+}
+function setDrawSize(bid,size){if(drawStates[bid])drawStates[bid].size=size;}
+function clearCanvas(bid){
+  const canvas=document.getElementById('canvas-'+bid);
+  if(canvas){const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);}
+}
+function saveCanvasToBlock(bid){
+  const canvas=document.getElementById('canvas-'+bid);
+  if(!canvas)return;
+  const dataUrl=canvas.toDataURL('image/png');
+  updateBlock(bid,'saved',dataUrl);
+  showToast('✓ Рисунок сохранён','green');
+}
+
+// ============================================================
+// HOMEWORK EDITOR
+// ============================================================
+let editingHWId=null;
+let hwModalImages=[];
+
+function renderHWEditor(stu){
+  const list=document.getElementById('hw-editor-list');
+  const hw=stu.homework||[];
+  if(!hw.length){list.innerHTML='<div style="color:var(--text3);font-size:.88rem;padding:1rem 0;">Нет домашних заданий. Нажмите «+ Новое задание»</div>';return;}
+  list.innerHTML=hw.map((h,i)=>{
+    const dl=h.deadline?new Date(h.deadline):null;
+    const now=new Date();
+    const dlStr=dl?dl.toLocaleDateString('ru-RU'):'Без дедлайна';
+    const overdue=dl&&dl<now&&!h.done;
+    const statusColor=h.done?'green':overdue?'red':'orange';
+    const statusText=h.done?'Сдано':overdue?'Просрочено':'Ожидает';
+    const imgs=(h.images||[]).map(img=>`<img src="${img}" style="width:60px;height:60px;object-fit:cover;border-radius:5px;cursor:pointer;border:1px solid var(--border);" onclick="openLightbox('${img}')">`).join('');
+    return `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:8px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <div>
+          <div style="font-weight:600;font-size:.9rem;">${esc(h.title)}</div>
+          <div style="font-size:.75rem;color:var(--text3);">Дедлайн: ${dlStr} · ${h.xp||0} XP · <span style="color:var(--${statusColor})">${statusText}</span></div>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button class="bact-btn" onclick="openEditHWModal('${h.id}')">Ред.</button>
+          <button class="bact-btn remove" onclick="deleteHW('${h.id}')">Удалить</button>
+        </div>
+      </div>
+      ${imgs?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;">${imgs}</div>`:''}
+      ${h.text?`<div style="font-size:.84rem;color:var(--text2);">${esc(h.text)}</div>`:''}
+      ${h.done&&h.answer?`<div style="margin-top:8px;padding:8px;background:var(--green-bg);border-radius:7px;font-size:.82rem;color:var(--green);">Ответ ученика: ${esc(h.answer)}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function openAddHWModal(){
+  editingHWId=null;hwModalImages=[];
+  document.getElementById('hw-modal-title').textContent='📋 Новое задание';
+  document.getElementById('hwm-title').value='';
+  document.getElementById('hwm-text').value='';
+  document.getElementById('hwm-deadline').value='';
+  document.getElementById('hwm-xp').value='10';
+  document.getElementById('hwm-imgs').innerHTML='';
+  document.getElementById('hw-modal').style.display='flex';
+}
+function openEditHWModal(hwId){
+  const data=getData();
+  const stu=data.students.find(s=>s.login===currentEditLogin);
+  const hw=stu.homework.find(h=>h.id===hwId);if(!hw)return;
+  editingHWId=hwId;hwModalImages=[...(hw.images||[])];
+  document.getElementById('hw-modal-title').textContent='✏ Редактировать задание';
+  document.getElementById('hwm-title').value=hw.title||'';
+  document.getElementById('hwm-text').value=hw.text||'';
+  document.getElementById('hwm-deadline').value=hw.deadline||'';
+  document.getElementById('hwm-xp').value=hw.xp||10;
+  renderHWModalImages();
+  document.getElementById('hw-modal').style.display='flex';
+}
+function deleteHW(hwId){
+  if(!confirm('Удалить задание?'))return;
+  const data=getData();
+  const stu=data.students.find(s=>s.login===currentEditLogin);
+  stu.homework=stu.homework.filter(h=>h.id!==hwId);
+  setData(data);renderHWEditor(stu);
+}
+function hwModalAddImages(event){
+  const files=Array.from(event.target.files);
+  files.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{hwModalImages.push(e.target.result);renderHWModalImages();};
+    reader.readAsDataURL(file);
+  });
+  event.target.value='';
+}
+function renderHWModalImages(){
+  const grid=document.getElementById('hwm-imgs');
+  grid.innerHTML=hwModalImages.map((img,i)=>`
+    <div class="hw-img-thumb">
+      <img src="${img}" onclick="openLightbox('${img}')">
+      <button class="rm-img" onclick="hwModalImages.splice(${i},1);renderHWModalImages()">✕</button>
+    </div>`).join('');
+}
+function saveHW(){
+  const title=document.getElementById('hwm-title').value.trim();
+  if(!title){showToast('Введите название задания');return;}
+  const data=getData();
+  const stu=data.students.find(s=>s.login===currentEditLogin);
+  if(!stu.homework)stu.homework=[];
+  if(editingHWId){
+    const hw=stu.homework.find(h=>h.id===editingHWId);
+    if(hw){hw.title=title;hw.text=document.getElementById('hwm-text').value;hw.deadline=document.getElementById('hwm-deadline').value;hw.xp=+document.getElementById('hwm-xp').value;hw.images=hwModalImages;}
+  } else {
+    stu.homework.push({id:'hw'+Date.now(),title,text:document.getElementById('hwm-text').value,deadline:document.getElementById('hwm-deadline').value,images:hwModalImages,xp:+document.getElementById('hwm-xp').value,done:false,answer:''});
+  }
+  setData(data);
+  document.getElementById('hw-modal').style.display='none';
+  renderHWEditor(stu);
+  showToast('Задание сохранено','green');
+}
+
+// ============================================================
+// XP EDITOR (tutor tab)
+// ============================================================
+function renderXPEditor(stu){
+  const xp=stu.xp||0;
+  const lvl=getLevelFromXP(xp);
+  const nextXP=xpForLevel(lvl+1);
+  const pct=Math.round((xp-xpForLevel(lvl))/(nextXP-xpForLevel(lvl))*100);
+  const panel=document.getElementById('xp-editor-panel');
+  panel.innerHTML=`
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:1rem;">
+      <div style="font-weight:600;margin-bottom:12px;">Управление XP и уровнем</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div>
+          <div style="font-size:.8rem;color:var(--text3);">Текущий уровень</div>
+          <div style="font-size:2rem;font-weight:800;color:var(--gold);">${lvl}</div>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:.8rem;color:var(--text3);display:flex;justify-content:space-between;"><span>XP: ${xp}</span><span>До ур. ${lvl+1}: ${nextXP} XP</span></div>
+          <div class="xp-bar-wrap" style="margin-top:4px;"><div class="xp-bar" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-sm" onclick="giveXP('${stu.login}',5)">+5 XP</button>
+        <button class="btn-sm" onclick="giveXP('${stu.login}',10)">+10 XP</button>
+        <button class="btn-sm" onclick="giveXP('${stu.login}',25)">+25 XP</button>
+        <button class="btn-sm" onclick="giveXP('${stu.login}',50)">+50 XP 🎁</button>
+        <button class="btn-sm" onclick="giveXP('${stu.login}',100)">+100 XP 🌟</button>
+      </div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+      <div style="font-weight:600;margin-bottom:12px;">Достижения</div>
+      <div class="achievements-grid">
+        ${ACHIEVEMENTS_DEF.map(ach=>{
+          const unlocked=(stu.achievements||[]).includes(ach.id);
+          return `<div class="achievement ${unlocked?'unlocked':'locked'}" title="${ach.desc}">
+            ${ach.icon} ${ach.name}
+            ${!unlocked?`<button style="margin-left:4px;background:none;border:none;cursor:pointer;font-size:.7rem;color:var(--accent);" onclick="grantAchievement('${stu.login}','${ach.id}')">Выдать</button>`:'✓'}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+function grantAchievement(login,achId){
+  const data=getData();
+  const stu=data.students.find(s=>s.login===login);
+  if(!stu.achievements)stu.achievements=[];
+  if(stu.achievements.includes(achId)){showToast('Уже есть');return;}
+  const ach=ACHIEVEMENTS_DEF.find(a=>a.id===achId);
+  stu.achievements.push(achId);
+  if(ach&&ach.xp){stu.xp=(stu.xp||0)+ach.xp;}
+  setData(data);
+  renderXPEditor(stu);renderStudentStatsPanel(stu);
+  showToast(`Выдано достижение: ${ach.icon} ${ach.name}`,'orange');
+}
+
+// ============================================================
+// SAVE
+// ============================================================
+function savePage(){
+  const notice=document.getElementById('saved-notice');
+  notice.classList.add('show');
+  setTimeout(()=>notice.classList.remove('show'),2200);
+  const gh=getGH();
+  if(gh)syncToGitHub(gh,getData());
+  showToast('💾 Сохранено!','green');
+}
+
+// ============================================================
+// GITHUB
+// ============================================================
+function openGitHubModal(){
+  const gh=getGH()||{};
+  document.getElementById('gh-user').value=gh.user||'';
+  document.getElementById('gh-repo').value=gh.repo||'';
+  document.getElementById('gh-token').value=gh.token||'';
+  document.getElementById('github-modal').style.display='flex';
+}
+function saveGitHubConfig(){
+  const cfg={user:document.getElementById('gh-user').value.trim(),repo:document.getElementById('gh-repo').value.trim(),token:document.getElementById('gh-token').value.trim()};
+  if(!cfg.user||!cfg.repo||!cfg.token){showToast('Заполните все поля');return;}
+  setGH(cfg);
+  document.getElementById('github-modal').style.display='none';
+  document.getElementById('github-info').style.display='none';
+  showToast('✓ GitHub настроен','green');
+}
+async function syncToGitHub(gh,data){
+  const path='data/students.json';
+  const url=`https://api.github.com/repos/${gh.user}/${gh.repo}/contents/${path}`;
+  const content=btoa(unescape(encodeURIComponent(JSON.stringify(data,null,2))));
+  try{
+    let sha='';
+    const existing=await fetch(url,{headers:{'Authorization':'token '+gh.token}});
+    if(existing.ok){const j=await existing.json();sha=j.sha;}
+    await fetch(url,{method:'PUT',headers:{'Authorization':'token '+gh.token,'Content-Type':'application/json'},
+      body:JSON.stringify({message:'Update student data',content,sha})});
+  }catch(e){console.error('GitHub sync error',e);}
+}
+async function tryLoadFromGitHub(){
+  const gh=getGH();if(!gh)return;
+  try{
+    const url=`https://api.github.com/repos/${gh.user}/${gh.repo}/contents/data/students.json`;
+    const res=await fetch(url,{headers:{'Authorization':'token '+gh.token}});
+    if(!res.ok)return;
+    const j=await res.json();
+    const text=decodeURIComponent(escape(atob(j.content.replace(/\n/g,''))));
+    localStorage.setItem('tutor_data_v2',text);
+  }catch(e){}
+}
+tryLoadFromGitHub();
+
+// ============================================================
+// STUDENT VIEW
+// ============================================================
+function renderStudentView(){
+  const stu=currentStudent;
+  renderSVHero(stu);
+  switchStudentTab('materials');
+}
+
+function renderSVHero(stu){
+  const xp=stu.xp||0;
+  const lvl=getLevelFromXP(xp);
+  const nextXP=xpForLevel(lvl+1);
+  const curXP=xpForLevel(lvl);
+  const pct=Math.round((xp-curXP)/(nextXP-curXP)*100);
+  const col=avatarColor(stu.login);
+  const hwPending=(stu.homework||[]).filter(h=>!h.done).length;
+  document.getElementById('sv-hero').innerHTML=`
+    <div class="sv-hero-top">
+      <div class="sv-avatar" style="background:${col}">${initials(stu.name)}</div>
+      <div class="sv-name-wrap">
+        <h1>${esc(stu.name)}</h1>
+        <p>${hwPending?`📋 ${hwPending} заданий ждут сдачи · `:''}🔥 ${stu.streak||0} дней подряд</p>
+      </div>
+      <span class="level-badge ${LEVEL_COLORS[Math.min(lvl-1,9)]}" style="font-size:.82rem;padding:5px 12px;">⭐ Уровень ${lvl}</span>
+    </div>
+    <div class="sv-level-row">
+      <span style="font-size:.8rem;color:var(--text3);white-space:nowrap;">XP ${xp} / ${nextXP}</span>
+      <div class="sv-xp-wrap"><div class="xp-bar-wrap"><div class="xp-bar" style="width:${pct}%"></div></div></div>
+    </div>`;
+}
+
+function switchStudentTab(tab){
+  ['materials','hw','achievements'].forEach(t=>{
+    document.getElementById('svtab-'+t).classList.toggle('active',t===tab);
+    document.getElementById('svtab-content-'+t).style.display=t===tab?'block':'none';
+  });
+  const stu=currentStudent;
+  const fresh=getData().students.find(s=>s.login===stu.login);
+  currentStudent=fresh;
+  if(tab==='materials') renderSVBlocks(fresh);
+  else if(tab==='hw') renderSVHW(fresh);
+  else if(tab==='achievements') renderSVAchievements(fresh);
+}
+
+function renderSVBlocks(stu){
+  const container=document.getElementById('sv-blocks');
+  container.innerHTML='';
+  (stu.blocks||[]).forEach(block=>container.appendChild(createViewBlock(block)));
+  setTimeout(()=>{
+    if(window.renderMathInElement)renderMathInElement(container,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+    container.querySelectorAll('.katex-render').forEach(el=>{
+      if(el.dataset.tex&&window.katex){try{el.innerHTML='';window.katex.render(el.dataset.tex,el,{displayMode:true,throwOnError:false});}catch(e){}}
+    });
+  },200);
+}
+
+function createViewBlock(block){
+  const div=document.createElement('div');
+  div.className='view-block';
+  switch(block.type){
+    case 'heading':{const tag=block.data.level||'h2';div.innerHTML=`<${tag}>${esc(block.data.text||'')}</${tag}>`;break;}
+    case 'text':div.innerHTML=`<p style="font-size:.93rem;line-height:1.8;">${(block.data.text||'').replace(/\n/g,'<br>')}</p>`;break;
+    case 'formula':div.innerHTML=`<div class="formula-display katex-render" data-tex="${esc(block.data.tex||'')}"></div>`;break;
+    case 'image':
+      if(block.data.url){div.innerHTML=`<img src="${block.data.url}" alt="${esc(block.data.caption||'')}" style="max-width:100%;border-radius:8px;cursor:pointer;" onclick="openLightbox('${block.data.url.replace(/'/g,'')}')">
+        ${block.data.caption?`<p class="img-caption">${esc(block.data.caption)}</p>`:''}`;}
+      break;
+    case 'video':{const vid=ytId(block.data.url||'');if(vid){div.innerHTML=`<div class="video-wrap"><iframe src="https://www.youtube.com/embed/${vid}" allowfullscreen frameborder="0"></iframe></div>${block.data.caption?`<p class="img-caption" style="margin-top:5px">${esc(block.data.caption)}</p>`:''}`;}break;}
+    case 'callout':{const cc=block.data.color||'default';div.innerHTML=`<div class="callout-block${cc!=='default'?' '+cc:''}">${(block.data.text||'').replace(/\n/g,'<br>')}</div>`;break;}
+    case 'divider':div.innerHTML=`<hr class="divider-block">`;break;
+    case 'file':if(block.data.url){div.innerHTML=`<a class="file-download-btn" href="${block.data.url}" target="_blank">📎 ${esc(block.data.label||'Скачать файл')}</a>`;}break;
+    case 'drawing':
+      if(block.data.saved){div.innerHTML=`<img src="${block.data.saved}" style="max-width:100%;border-radius:8px;border:1px solid var(--border);" onclick="openLightbox('${block.data.saved.substring(0,50)}...')" alt="Рисунок">`;}
+      break;
+    case 'quiz':{
+      const qid='quiz-'+block.id;
+      const opts=block.data.options||[];
+      const optsHtml=opts.map((o,i)=>`<div class="quiz-opt" id="${qid}-opt-${i}" onclick="selectQuizOpt('${qid}',${i})">${esc(o||'Вариант '+(i+1))}</div>`).join('');
+      div.innerHTML=`<div class="quiz-card" id="${qid}">
+        <div class="question">${esc(block.data.question||'Вопрос')}</div>
+        ${optsHtml}
+        <button class="quiz-check-btn" onclick="checkQuiz('${qid}',${block.data.correct||0},'${esc(block.data.hint||'')}',${block.data.xp||5})">Проверить</button>
+        <div class="quiz-result" id="${qid}-result"></div>
+      </div>`;
+      break;
+    }
+  }
+  return div;
+}
+
+let quizSelections={};
+let quizAnswered={};
+function selectQuizOpt(qid,idx){
+  if(quizAnswered[qid])return;
+  document.querySelectorAll(`[id^="${qid}-opt-"]`).forEach(el=>el.classList.remove('selected'));
+  document.getElementById(`${qid}-opt-${idx}`)?.classList.add('selected');
+  quizSelections[qid]=idx;
+}
+function checkQuiz(qid,correct,hint,xpReward){
+  if(quizAnswered[qid])return;
+  const sel=quizSelections[qid];
+  const res=document.getElementById(`${qid}-result`);
+  if(sel===undefined){res.textContent='Выберите вариант';res.className='quiz-result';return;}
+  quizAnswered[qid]=true;
+  document.querySelectorAll(`[id^="${qid}-opt-"]`).forEach((el,i)=>{
+    el.classList.remove('selected','correct','wrong');
+    if(i===correct)el.classList.add('correct');
+    else if(i===sel)el.classList.add('wrong');
+  });
+  if(sel===correct){
+    res.innerHTML=`✓ Правильно!${hint?' '+hint:''}<span class="xp-gain">+${xpReward||5} XP</span>`;
+    res.className='quiz-result ok';
+    // give XP
+    const data=getData();
+    const stu=data.students.find(s=>s.login===currentStudent.login);
+    const oldLvl=getLevelFromXP(stu.xp||0);
+    stu.xp=(stu.xp||0)+(xpReward||5);
+    stu.quizCorrect=(stu.quizCorrect||0)+1;
+    const newLvl=getLevelFromXP(stu.xp);
+    // achievements
+    if(stu.quizCorrect===1)checkAndGrantAchievement(stu,'first_quiz');
+    if(stu.quizCorrect>=5)checkAndGrantAchievement(stu,'quiz5');
+    if(stu.quizCorrect>=20)checkAndGrantAchievement(stu,'quiz20');
+    setData(data);
+    currentStudent=stu;
+    renderSVHero(stu);
+    if(newLvl>oldLvl)setTimeout(()=>showToast(`🎉 Новый уровень ${newLvl}! +${xpReward} XP`,'green'),200);
+  } else {
+    res.innerHTML=`✗ Неверно.${hint?` Подсказка: ${hint}`:''}`;
+    res.className='quiz-result fail';
+  }
+  document.querySelector(`#${qid} .quiz-check-btn`).disabled=true;
+}
+
+// ============================================================
+// STUDENT HOMEWORK VIEW
+// ============================================================
+function renderSVHW(stu){
+  const list=document.getElementById('sv-hw-list');
+  const hw=stu.homework||[];
+  if(!hw.length){list.innerHTML='<div style="color:var(--text3);font-size:.88rem;padding:1rem 0;text-align:center;">Нет домашних заданий 🎉</div>';return;}
+  list.innerHTML='';
+  hw.forEach(h=>{
+    const card=document.createElement('div');
+    card.className='hw-card';
+    const dl=h.deadline?new Date(h.deadline):null;
+    const now=new Date();
+    const overdue=dl&&dl<now&&!h.done;
+    const dlStr=dl?dl.toLocaleDateString('ru-RU'):'Без срока';
+    const dlClass=h.done?'done':overdue?'overdue':'upcoming';
+    const imgs=(h.images||[]).map(img=>`<img src="${img}" onclick="openLightbox('${img}')" alt="картинка к заданию">`).join('');
+    card.innerHTML=`
+      <div class="hw-card-header">
+        <div class="hw-title">${esc(h.title)}</div>
+        <span class="hw-deadline ${dlClass}">${h.done?'✓ Сдано':dlStr}</span>
+      </div>
+      ${imgs?`<div class="hw-images-row">${imgs}</div>`:''}
+      ${h.text?`<div class="hw-text">${esc(h.text).replace(/\n/g,'<br>')}</div>`:''}
+      <div style="font-size:.75rem;color:var(--text3);margin-bottom:8px;">Награда: ${h.xp||0} XP</div>
+      ${!h.done?`
+        <div class="hw-submit-area">
+          <label>Ваш ответ / комментарий:</label>
+          <textarea class="hw-submit-textarea" id="hw-ans-${h.id}" placeholder="Напишите ответ или комментарий...">${esc(h.answer||'')}</textarea>
+          <button class="hw-submit-btn" onclick="submitHW('${h.id}')">Сдать задание ✓</button>
+        </div>`:`<div class="hw-status-done">✓ Задание сдано${h.answer?' — «'+esc(h.answer.slice(0,60))+'»':''}</div>`}`;
+    list.appendChild(card);
+  });
+}
+function submitHW(hwId){
+  const answer=document.getElementById('hw-ans-'+hwId)?.value||'';
+  const data=getData();
+  const stu=data.students.find(s=>s.login===currentStudent.login);
+  const hw=stu.homework.find(h=>h.id===hwId);
+  if(!hw)return;
+  hw.done=true;
+  hw.answer=answer;
+  const oldLvl=getLevelFromXP(stu.xp||0);
+  stu.xp=(stu.xp||0)+(hw.xp||0);
+  stu.hwDone=(stu.hwDone||0)+1;
+  const newLvl=getLevelFromXP(stu.xp);
+  if(stu.hwDone===1)checkAndGrantAchievement(stu,'hw1');
+  if(stu.hwDone>=10)checkAndGrantAchievement(stu,'hw10');
+  setData(data);currentStudent=stu;
+  renderSVHero(stu);
+  renderSVHW(stu);
+  showToast(`✓ Задание сдано! +${hw.xp||0} XP`,'green');
+  if(newLvl>oldLvl)setTimeout(()=>showToast(`🎉 Уровень ${newLvl}!`,'green'),400);
+}
+
+// ============================================================
+// ACHIEVEMENTS VIEW
+// ============================================================
+function renderSVAchievements(stu){
+  const el=document.getElementById('sv-achievements');
+  const unlocked=stu.achievements||[];
+  const unlockedAchs=ACHIEVEMENTS_DEF.filter(a=>unlocked.includes(a.id));
+  const lockedAchs=ACHIEVEMENTS_DEF.filter(a=>!unlocked.includes(a.id));
+  el.innerHTML=`
+    <div style="font-weight:600;margin-bottom:10px;">Получено (${unlockedAchs.length}/${ACHIEVEMENTS_DEF.length})</div>
+    <div class="achievements-grid" style="margin-bottom:1.5rem;">
+      ${unlockedAchs.length?unlockedAchs.map(a=>`
+        <div style="background:var(--orange-bg);border:1px solid #ffd57e;border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-size:1.8rem;margin-bottom:4px;">${a.icon}</div>
+          <div style="font-weight:600;font-size:.82rem;">${a.name}</div>
+          <div style="font-size:.72rem;color:var(--text3);">${a.desc}</div>
+        </div>`).join(''):'<div style="color:var(--text3);font-size:.88rem;">Пока нет достижений. Выполняй задания!</div>'}
+    </div>
+    <div style="font-weight:600;margin-bottom:10px;color:var(--text3);">Ещё предстоит (${lockedAchs.length})</div>
+    <div class="achievements-grid">
+      ${lockedAchs.map(a=>`
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;opacity:.6;filter:grayscale(1);">
+          <div style="font-size:1.8rem;margin-bottom:4px;">${a.icon}</div>
+          <div style="font-weight:600;font-size:.82rem;">${a.name}</div>
+          <div style="font-size:.72rem;color:var(--text3);">${a.desc}</div>
+        </div>`).join('')}
+    </div>`;
+}
+function checkAndGrantAchievement(stu,achId){
+  if(!(stu.achievements||[]).includes(achId)){
+    if(!stu.achievements)stu.achievements=[];
+    const ach=ACHIEVEMENTS_DEF.find(a=>a.id===achId);
+    stu.achievements.push(achId);
+    if(ach&&ach.xp)stu.xp=(stu.xp||0)+ach.xp;
+    setTimeout(()=>showToast(`🏆 Достижение: ${ach?.icon||''} ${ach?.name||achId}`,'orange'),600);
+  }
+}
+
+// ============================================================
+// LIGHTBOX
+// ============================================================
+function openLightbox(src){
+  if(!src||src.length<10)return;
+  document.getElementById('lightbox-img').src=src;
+  document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('show');}
+
+// ============================================================
+// UTILS
+// ============================================================
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function ytId(url){const m=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:null;}
+
+// keyboard shortcuts
+document.getElementById('stu-pass').addEventListener('keydown',e=>{if(e.key==='Enter')loginStudent();});
+document.getElementById('tutor-pass').addEventListener('keydown',e=>{if(e.key==='Enter')loginTutor();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('lightbox').classList.remove('show');document.getElementById('github-modal').style.display='none';document.getElementById('hw-modal').style.display='none';}});
+</script>
+</body>
+</html>
